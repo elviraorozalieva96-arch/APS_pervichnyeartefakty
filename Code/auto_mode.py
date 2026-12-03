@@ -81,8 +81,8 @@ class SimulationModel:
     def _schedule_event(self, time, event_type, data):
         heapq.heappush(self.event_queue, (time, event_type, data))
 
-    def run(self, max_time=1000.0):
-        while self.current_time < max_time and self.event_queue:
+    def run(self, max_requests=10000):
+        while self.total_reqs < max_requests and self.event_queue:
             self.current_time, event_type, data = heapq.heappop(self.event_queue)
             
             if event_type == "ARRIVAL":
@@ -171,7 +171,7 @@ class AutoApp:
         control_frame = tk.Frame(root, pady=10)
         control_frame.pack(fill=tk.X)
 
-        tk.Button(control_frame, text="Запустить анализ (1000 заявок)", font=("Arial", 12, "bold"), 
+        tk.Button(control_frame, text="Запустить анализ (10000 заявок)", font=("Arial", 12, "bold"), 
                   command=self.run_analysis).pack(side=tk.LEFT, padx=10)
 
         # Таблица результатов
@@ -195,7 +195,7 @@ class AutoApp:
             widget.destroy()
 
         # Запускаем симуляцию с разными параметрами
-        engineers_range = [1, 2, 3, 4, 5]
+        engineers_range = [1, 2, 3, 4]
         queue_range = [2, 5, 10, 20]
         
         reject_data = {q: [] for q in queue_range}
@@ -203,7 +203,7 @@ class AutoApp:
         
         # Для таблицы (берем один оптимальный вариант)
         sim = SimulationModel(num_engineers=5, queue_capacity=7)
-        sim.run(max_time=2000.0)
+        sim.run(max_requests=10000)
         res = sim.get_results()
 
         # Заполняем таблицу
@@ -225,7 +225,7 @@ class AutoApp:
             waits = []
             for q_cap in queue_range:
                 model = SimulationModel(num_engineers=eng_count, queue_capacity=q_cap)
-                model.run(max_time=1000.0)
+                model.run(max_requests=1000) 
                 r = model.get_results()
                 probs.append(r['reject_prob'] * 100)
                 waits.append(r['avg_wait'])
